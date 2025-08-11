@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Organizador de Tarefas da Casa</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: #fafafa;
+            color: #202020;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .app-container {
+            display: flex;
+            height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: #fff;
+            border-right: 1px solid #e0e0e0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: 700;
+            color: #dc4c3e;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            padding: 20px 0;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 8px 20px;
+            color: #666;
+            text-decoration: none;
+            font-size: 14px;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .nav-item:hover {
+            background: #f5f5f5;
+            color: #202020;
+        }
+
+        .nav-item.active {
+            background: #fff2f1;
+            color: #dc4c3e;
+            border-right: 2px solid #dc4c3e;
+        }
+
+        .nav-icon {
+            width: 20px;
+            margin-right: 12px;
+            text-align: center;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: #fff;
+        }
+
+        .main-header {
+            padding: 20px 30px;
+            border-bottom: 1px solid #e0e0e0;
+            background: #fff;
+        }
+
+        .main-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #202020;
+            margin-bottom: 8px;
+        }
+
+        .main-subtitle {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .content-area {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        /* Add Task Form */
+        .add-task-form {
+            background: #fff;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .task-input {
+            width: 100%;
+            border: none;
+            outline: none;
+            font-size: 14px;
+            padding: 8px 0;
+            font-family: 'Montserrat', sans-serif;
+            color: #202020;
+        }
+
+        .task-input::placeholder {
+            color: #999;
+        }
+
+        .task-options {
+            display: flex;
+            gap: 12px;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #f0f0f0;
+            flex-wrap: wrap;
+        }
+
+        .task-option-btn {
+            background: none;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            padding: 6px 12px;
+            font-size: 12px;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .task-option-btn:hover {
+            background: #f5f5f5;
+            border-color: #ccc;
+        }
+
+        .task-option-btn.active {
+            background: #dc4c3e;
+            color: white;
+            border-color: #dc4c3e;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .btn-primary {
+            background: #dc4c3e;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 8px 16px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .btn-primary:hover {
+            background: #c23d30;
+        }
+
+        .btn-secondary {
+            background: none;
+            color: #666;
+            border: none;
+            border-radius: 6px;
+            padding: 8px 16px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: background 0.2s;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .btn-secondary:hover {
+            background: #f5f5f5;
+        }
+
+        /* Task List */
+        .task-list {
+            list-style: none;
+        }
+
+        .task-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #f0f0f0;
+            transition: all 0.2s;
+        }
+
+        .task-item:hover {
+            background: #fafafa;
+            margin: 0 -16px;
+            padding: 12px 16px;
+            border-radius: 6px;
+            border-bottom: 1px solid transparent;
+        }
+
+        .task-checkbox {
+            width: 18px;
+            height: 18px;
+            border: 2px solid #ddd;
+            border-radius: 50%;
+            margin-right: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .task-checkbox:hover {
+            border-color: #dc4c3e;
+        }
+
+        .task-checkbox.completed {
+            background: #dc4c3e;
+            border-color: #dc4c3e;
+        }
+
+        .task-checkbox.completed::after {
+            content: '✓';
+            color: white;
+            font-size: 12px;
+        }
+
+        .task-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .task-name {
+            font-size: 14px;
+            color: #202020;
+            margin-bottom: 4px;
+        }
+
+        .task-name.completed {
+            text-decoration: line-through;
+            color: #999;
+        }
+
+        .task-meta {
+            display: flex;
+            gap: 12px;
+            font-size: 12px;
+            color: #999;
+        }
+
+        .task-priority {
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .priority-alta {
+            background: #ffe0e0;
+            color: #d63031;
+        }
+
+        .priority-media {
+            background: #fff3cd;
+            color: #e17055;
+        }
+
+        .priority-baixa {
+            background: #d4edda;
+            color: #00b894;
+        }
+
+        .task-actions {
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .task-item:hover .task-actions {
+            opacity: 1;
+        }
+
+        .task-action-btn {
+            background: none;
+            border: none;
+            color: #999;
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 4px;
+            transition: all 0.2s;
+        }
+
+        .task-action-btn:hover {
+            background: #f0f0f0;
+            color: #666;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #999;
+            padding: 40px;
+            font-size: 14px;
+        }
+
+        /* Overview Styles */
+        .overview-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: #fff;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .stat-number {
+            font-size: 32px;
+            font-weight: 700;
+            color: #dc4c3e;
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .completed-tasks-section {
+            margin-top: 30px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #202020;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .completed-task-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .completed-task-item:last-child {
+            border-bottom: none;
+        }
+
+        .completed-icon {
+            width: 18px;
+            height: 18px;
+            background: #28a745;
+            border-radius: 50%;
+            margin-right: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 12px;
+            flex-shrink: 0;
+        }
+
+        .completed-task-content {
+            flex: 1;
+        }
+
+        .completed-task-name {
+            font-size: 14px;
+            color: #202020;
+            margin-bottom: 4px;
+        }
+
+        .completed-task-meta {
+            display: flex;
+            gap: 12px;
+            font-size: 12px;
+            color: #999;
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .filter-btn {
+            background: none;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            padding: 6px 12px;
+            font-size: 12px;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .filter-btn:hover {
+            background: #f5f5f5;
+            border-color: #ccc;
+        }
+
+        .filter-btn.active {
+            background: #dc4c3e;
+            color: white;
+            border-color: #dc4c3e;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    🏠 Casa Organizada
+                </div>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" data-view="hoje">
+                    <span class="nav-icon">📅</span>
+                    Hoje
+                </a>
+                <a href="#" class="nav-item" data-view="concluidas">
+                    <span class="nav-icon">✅</span>
+                    Concluídas
+                </a>
+                <a href="#" class="nav-item" data-view="diarias">
+                    <span class="nav-icon">🔄</span>
+                    Tarefas Diárias
+                </a>
+                <a href="#" class="nav-item" data-view="semanais">
+                    <span class="nav-icon">📊</span>
+                    Tarefas Semanais
+                </a>
+                <a href="#" class="nav-item" data-view="mensais">
+                    <span class="nav-icon">📆</span>
+                    Tarefas Mensais
+                </a>
+                <a href="#" class="nav-item" data-view="eventuais">
+                    <span class="nav-icon">⚡</span>
+                    Tarefas Eventuais
+                </a>
+            </nav>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="main-header">
+                <h1 class="main-title" id="viewTitle">Hoje</h1>
+                <p class="main-subtitle" id="viewSubtitle">Suas tarefas para hoje</p>
+            </div>
+            
+            <div class="content-area">
+                <!-- Add Task Form -->
+                <div class="add-task-form">
+                    <input type="text" class="task-input" id="taskInput" placeholder="Adicionar tarefa...">
+                    <div class="task-options">
+                        <button class="task-option-btn active" data-option="priority" data-value="media">🟡 Média</button>
+                        <button class="task-option-btn" data-option="priority" data-value="alta">🔴 Alta</button>
+                        <button class="task-option-btn" data-option="priority" data-value="baixa">🟢 Baixa</button>
+                        <button class="task-option-btn active" data-option="category" data-value="diaria">📅 Diária</button>
+                        <button class="task-option-btn" data-option="category" data-value="semanal">📊 Semanal</button>
+                        <button class="task-option-btn" data-option="category" data-value="mensal">📆 Mensal</button>
+                        <button class="task-option-btn" data-option="category" data-value="eventual">⚡ Eventual</button>
+                    </div>
+                    <div class="form-actions" style="display: none;">
+                        <button class="btn-primary" id="addTaskBtn">Adicionar tarefa</button>
+                        <button class="btn-secondary" id="cancelBtn">Cancelar</button>
+                    </div>
+                </div>
+
+                <!-- Task List -->
+                <ul class="task-list" id="taskList">
+                    <li class="empty-state">Nenhuma tarefa encontrada. Adicione uma tarefa acima!</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class TaskManager {
+            constructor() {
+                this.tasks = JSON.parse(localStorage.getItem('houseTasks')) || [];
+                this.currentView = 'hoje';
+                this.selectedPriority = 'media';
+                this.selectedCategory = 'diaria';
+                this.completedFilter = 'todos'; // todos, hoje, semana, mes
+                this.init();
+            }
+
+            init() {
+                this.bindEvents();
+                this.renderTasks();
+                this.checkWeeklyReset();
+            }
+
+            bindEvents() {
+                // Navigation
+                const navItems = document.querySelectorAll('.nav-item');
+                navItems.forEach(item => {
+                    item.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        navItems.forEach(nav => nav.classList.remove('active'));
+                        item.classList.add('active');
+                        this.currentView = item.dataset.view;
+                        this.updateMainContent();
+                        this.renderTasks();
+                    });
+                });
+
+                // Task input
+                const taskInput = document.getElementById('taskInput');
+                const formActions = document.querySelector('.form-actions');
+                const addTaskBtn = document.getElementById('addTaskBtn');
+                const cancelBtn = document.getElementById('cancelBtn');
+
+                taskInput.addEventListener('focus', () => {
+                    formActions.style.display = 'flex';
+                });
+
+                taskInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        this.addTask();
+                    }
+                });
+
+                addTaskBtn.addEventListener('click', () => this.addTask());
+                cancelBtn.addEventListener('click', () => this.cancelAddTask());
+
+                // Task options
+                const optionBtns = document.querySelectorAll('.task-option-btn');
+                optionBtns.forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const option = btn.dataset.option;
+                        const value = btn.dataset.value;
+                        
+                        // Remove active from same option group
+                        optionBtns.forEach(b => {
+                            if (b.dataset.option === option) {
+                                b.classList.remove('active');
+                            }
+                        });
+                        
+                        btn.classList.add('active');
+                        
+                        if (option === 'priority') {
+                            this.selectedPriority = value;
+                        } else if (option === 'category') {
+                            this.selectedCategory = value;
+                        }
+                    });
+                });
+            }
+
+            addTask() {
+                const taskInput = document.getElementById('taskInput');
+                const taskName = taskInput.value.trim();
+                
+                if (!taskName) return;
+
+                const task = {
+                    id: Date.now(),
+                    name: taskName,
+                    category: this.selectedCategory,
+                    priority: this.selectedPriority,
+                    completed: false,
+                    createdAt: new Date().toISOString(),
+                    completedAt: null
+                };
+
+                this.tasks.push(task);
+                this.saveTasks();
+                this.renderTasks();
+                this.cancelAddTask();
+            }
+
+            cancelAddTask() {
+                const taskInput = document.getElementById('taskInput');
+                const formActions = document.querySelector('.form-actions');
+                
+                taskInput.value = '';
+                formActions.style.display = 'none';
+                taskInput.blur();
+            }
+
+            toggleTask(id) {
+                const task = this.tasks.find(t => t.id === id);
+                if (task) {
+                    task.completed = !task.completed;
+                    task.completedAt = task.completed ? new Date().toISOString() : null;
+                    this.saveTasks();
+                    this.renderTasks();
+                }
+            }
+
+            deleteTask(id) {
+                this.tasks = this.tasks.filter(t => t.id !== id);
+                this.saveTasks();
+                this.renderTasks();
+            }
+
+            getTasksForView() {
+                switch (this.currentView) {
+                    case 'hoje':
+                        return this.tasks.filter(task => {
+                            if (task.category === 'diaria') return true;
+                            if (task.category === 'semanal' && !task.completed) return true;
+                            return false;
+                        });
+                    case 'concluidas':
+                        return this.getCompletedTasks();
+                    case 'diarias':
+                        return this.tasks.filter(t => t.category === 'diaria');
+                    case 'semanais':
+                        return this.tasks.filter(t => t.category === 'semanal');
+                    case 'mensais':
+                        return this.tasks.filter(t => t.category === 'mensal');
+                    case 'eventuais':
+                        return this.tasks.filter(t => t.category === 'eventual');
+                    default:
+                        return this.tasks;
+                }
+            }
+
+            getCompletedTasks() {
+                const completedTasks = this.tasks.filter(t => t.completed);
+                const now = new Date();
+                
+                switch (this.completedFilter) {
+                    case 'hoje':
+                        return completedTasks.filter(task => {
+                            if (!task.completedAt) return false;
+                            const completedDate = new Date(task.completedAt);
+                            return completedDate.toDateString() === now.toDateString();
+                        });
+                    case 'semana':
+                        const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+                        return completedTasks.filter(task => {
+                            if (!task.completedAt) return false;
+                            const completedDate = new Date(task.completedAt);
+                            return completedDate >= weekAgo;
+                        });
+                    case 'mes':
+                        const monthAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+                        return completedTasks.filter(task => {
+                            if (!task.completedAt) return false;
+                            const completedDate = new Date(task.completedAt);
+                            return completedDate >= monthAgo;
+                        });
+                    default:
+                        return completedTasks;
+                }
+            }
+
+            renderTasks() {
+                const taskList = document.getElementById('taskList');
+                
+                if (this.currentView === 'concluidas') {
+                    this.renderCompletedOverview();
+                    return;
+                }
+                
+                const tasks = this.getTasksForView();
+                taskList.innerHTML = '';
+                
+                if (tasks.length === 0) {
+                    taskList.innerHTML = '<li class="empty-state">Nenhuma tarefa encontrada. Adicione uma tarefa acima!</li>';
+                    return;
+                }
+
+                tasks.forEach(task => {
+                    const li = document.createElement('li');
+                    li.className = 'task-item';
+                    li.innerHTML = `
+                        <div class="task-checkbox ${task.completed ? 'completed' : ''}" onclick="taskManager.toggleTask(${task.id})"></div>
+                        <div class="task-content">
+                            <div class="task-name ${task.completed ? 'completed' : ''}">${task.name}</div>
+                            <div class="task-meta">
+                                <span class="task-priority priority-${task.priority}">${task.priority}</span>
+                                <span>${this.getCategoryLabel(task.category)}</span>
+                            </div>
+                        </div>
+                        <div class="task-actions">
+                            <button class="task-action-btn" onclick="taskManager.deleteTask(${task.id})" title="Excluir">🗑️</button>
+                        </div>
+                    `;
+                    taskList.appendChild(li);
+                });
+            }
+
+            renderCompletedOverview() {
+                const taskList = document.getElementById('taskList');
+                const completedTasks = this.tasks.filter(t => t.completed);
+                const totalTasks = this.tasks.length;
+                const completionRate = totalTasks > 0 ? Math.round((completedTasks.length / totalTasks) * 100) : 0;
+                
+                // Estatísticas por período
+                const today = new Date();
+                const todayCompleted = completedTasks.filter(task => {
+                    if (!task.completedAt) return false;
+                    const completedDate = new Date(task.completedAt);
+                    return completedDate.toDateString() === today.toDateString();
+                }).length;
+                
+                const weekAgo = new Date(today.getTime() - 7 * 24 * 60 * 60 * 1000);
+                const weekCompleted = completedTasks.filter(task => {
+                    if (!task.completedAt) return false;
+                    const completedDate = new Date(task.completedAt);
+                    return completedDate >= weekAgo;
+                }).length;
+                
+                const monthAgo = new Date(today.getTime() - 30 * 24 * 60 * 60 * 1000);
+                const monthCompleted = completedTasks.filter(task => {
+                    if (!task.completedAt) return false;
+                    const completedDate = new Date(task.completedAt);
+                    return completedDate >= monthAgo;
+                }).length;
+
+                taskList.innerHTML = `
+                    <div class="overview-stats">
+                        <div class="stat-card">
+                            <div class="stat-number">${completedTasks.length}</div>
+                            <div class="stat-label">Total Concluídas</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">${todayCompleted}</div>
+                            <div class="stat-label">Hoje</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">${weekCompleted}</div>
+                            <div class="stat-label">Esta Semana</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">${monthCompleted}</div>
+                            <div class="stat-label">Este Mês</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">${completionRate}%</div>
+                            <div class="stat-label">Taxa de Conclusão</div>
+                        </div>
+                    </div>
+                    
+                    <div class="completed-tasks-section">
+                        <div class="section-title">
+                            📋 Histórico de Tarefas Concluídas
+                        </div>
+                        
+                        <div class="filter-buttons">
+                            <button class="filter-btn ${this.completedFilter === 'todos' ? 'active' : ''}" onclick="taskManager.setCompletedFilter('todos')">Todas</button>
+                            <button class="filter-btn ${this.completedFilter === 'hoje' ? 'active' : ''}" onclick="taskManager.setCompletedFilter('hoje')">Hoje</button>
+                            <button class="filter-btn ${this.completedFilter === 'semana' ? 'active' : ''}" onclick="taskManager.setCompletedFilter('semana')">Esta Semana</button>
+                            <button class="filter-btn ${this.completedFilter === 'mes' ? 'active' : ''}" onclick="taskManager.setCompletedFilter('mes')">Este Mês</button>
+                        </div>
+                        
+                        <div class="completed-tasks-list">
+                            ${this.renderCompletedTasksList()}
+                        </div>
+                    </div>
+                `;
+            }
+
+            renderCompletedTasksList() {
+                const filteredTasks = this.getCompletedTasks();
+                
+                if (filteredTasks.length === 0) {
+                    return '<div class="empty-state">Nenhuma tarefa concluída encontrada para este período.</div>';
+                }
+                
+                // Ordenar por data de conclusão (mais recente primeiro)
+                filteredTasks.sort((a, b) => new Date(b.completedAt) - new Date(a.completedAt));
+                
+                return filteredTasks.map(task => `
+                    <div class="completed-task-item">
+                        <div class="completed-icon">✓</div>
+                        <div class="completed-task-content">
+                            <div class="completed-task-name">${task.name}</div>
+                            <div class="completed-task-meta">
+                                <span class="task-priority priority-${task.priority}">${task.priority}</span>
+                                <span>${this.getCategoryLabel(task.category)}</span>
+                                <span>Concluída em ${new Date(task.completedAt).toLocaleDateString('pt-BR')}</span>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            setCompletedFilter(filter) {
+                this.completedFilter = filter;
+                if (this.currentView === 'concluidas') {
+                    this.renderTasks();
+                }
+            }
+
+            getCategoryLabel(category) {
+                const labels = {
+                    'diaria': '📅 Diária',
+                    'semanal': '📊 Semanal',
+                    'mensal': '📆 Mensal',
+                    'eventual': '⚡ Eventual'
+                };
+                return labels[category] || category;
+            }
+
+            updateMainContent() {
+                const viewTitle = document.getElementById('viewTitle');
+                const viewSubtitle = document.getElementById('viewSubtitle');
+                
+                const titles = {
+                    'hoje': { title: 'Hoje', subtitle: 'Suas tarefas para hoje' },
+                    'concluidas': { title: 'Tarefas Concluídas', subtitle: 'Overview das suas conquistas' },
+                    'diarias': { title: 'Tarefas Diárias', subtitle: 'Atividades do dia a dia' },
+                    'semanais': { title: 'Tarefas Semanais', subtitle: 'Atividades semanais' },
+                    'mensais': { title: 'Tarefas Mensais', subtitle: 'Atividades mensais' },
+                    'eventuais': { title: 'Tarefas Eventuais', subtitle: 'Atividades pontuais' }
+                };
+                
+                viewTitle.textContent = titles[this.currentView].title;
+                viewSubtitle.textContent = titles[this.currentView].subtitle;
+            }
+
+            checkWeeklyReset() {
+                const now = new Date();
+                const currentWeek = this.getWeekNumber(now);
+                const currentYear = now.getFullYear();
+                const weekKey = `${currentYear}-W${currentWeek}`;
+                const lastWeekReset = localStorage.getItem('lastWeekReset') || '';
+                
+                if (lastWeekReset !== weekKey) {
+                    this.tasks.forEach(task => {
+                        if (task.category === 'semanal') {
+                            task.completed = false;
+                            task.completedAt = null;
+                        }
+                    });
+                    
+                    localStorage.setItem('lastWeekReset', weekKey);
+                    this.saveTasks();
+                }
+            }
+
+            getWeekNumber(date) {
+                const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+                const dayNum = d.getUTCDay() || 7;
+                d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+                const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+                return Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+            }
+
+            saveTasks() {
+                localStorage.setItem('houseTasks', JSON.stringify(this.tasks));
+            }
+        }
+
+        // Initialize app
+        const taskManager = new TaskManager();
+    </script>
+</body>
+</html>
